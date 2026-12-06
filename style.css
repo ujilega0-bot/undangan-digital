@@ -252,7 +252,7 @@ body {
     overflow: hidden;
     padding: 1.5rem;
     text-align: center;
-    background: linear-gradient(180deg, rgba(15, 8, 12, .3) 0%, rgba(15, 8, 12, .58) 58%, rgba(10, 5, 9, .8) 100%), url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=85&w=2000') center 42% / cover no-repeat;
+    background: linear-gradient(180deg, rgba(15, 8, 12, .3) 0%, rgba(15, 8, 12, .58) 58%, rgba(10, 5, 9, .8) 100%), url('wedding%20foto/slide%201.jpg') center 42% / cover no-repeat;
     transition: opacity .65s ease, visibility .65s ease;
 }
 .intro-screen.is-open { opacity: 0; visibility: hidden; pointer-events: none; }
