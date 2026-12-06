@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan Digital - Rizky & Anisa</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="tailwind.config.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="style.css">
+
+
+</head>
+<body class="relative min-h-screen">
+
+    <!-- Audio Background Musik -->
+    <audio id="weddingMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-wedding-113008.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Tombol Control Musik Floating -->
+    <button id="musicToggle" type="button" aria-label="Putar musik latar" aria-pressed="false" class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-gold/50 text-gold shadow-xl flex items-center justify-center hover:scale-110 transition-transform">
+        <i id="musicIcon" class="fa-solid fa-music animate-spin"></i>
+    </button>
+
+    <!-- Toast Notification Copy Clipboard -->
+    <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 bg-dark-slate text-white text-xs sm:text-sm px-6 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-all duration-300 border border-gold/40 flex items-center gap-2">
+        <i class="fa-solid fa-check text-gold"></i>
+        <span id="toastMsg">Nomor rekening berhasil disalin!</span>
+    </div>
+
+    <!-- Tampilan foto galeri layar penuh -->
+    <div id="galleryLightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" aria-hidden="true">
+        <button id="closeGalleryLightbox" class="gallery-lightbox-close" type="button" aria-label="Tutup foto">&times;</button>
+        <button id="previousLightboxImage" class="gallery-lightbox-nav gallery-lightbox-previous" type="button" aria-label="Foto sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+        <img id="lightboxImage" class="gallery-lightbox-image" src="" alt="">
+        <button id="nextLightboxImage" class="gallery-lightbox-nav gallery-lightbox-next" type="button" aria-label="Foto berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+        <p class="gallery-lightbox-hint">Geser kiri atau kanan untuk mengganti foto</p>
+    </div>
+
+    <!-- Sampul pembuka bernuansa wayang dan bunga -->
+    <section id="introScreen" class="intro-screen" aria-label="Sampul undangan">
+        <div class="flower flower-one" aria-hidden="true"></div>
+        <div class="flower flower-two" aria-hidden="true"></div>
+        <svg class="wayang wayang-left" viewBox="0 0 220 520" aria-hidden="true">
+            <path d="M109 18c-25 4-44 26-39 48 4 17 17 25 27 31l-12 54-55 46 18 21 53-33 8 48-43 76 27 8 32-58 17 58 28-8-42-76 9-48 52 33 19-21-55-46-12-54c10-6 23-14 27-31 5-22-14-44-39-48l-2-16-6 16zm-4 85h10l11 70-16 18-16-18 11-70zm-7 113 12 19 13-19 11 49-24 39-24-39 12-49zm-43 96 40 13 15 84-30 84 21 9 30-70 30 70 21-9-30-84 15-84 40-13-7-24-61 13-61-13-7 24z"/>
+            <circle cx="110" cy="57" r="8" fill="#f4c36c"/>
+        </svg>
+        <svg class="wayang wayang-right" viewBox="0 0 220 520" aria-hidden="true">
+            <path d="M109 18c-25 4-44 26-39 48 4 17 17 25 27 31l-12 54-55 46 18 21 53-33 8 48-43 76 27 8 32-58 17 58 28-8-42-76 9-48 52 33 19-21-55-46-12-54c10-6 23-14 27-31 5-22-14-44-39-48l-2-16-6 16zm-4 85h10l11 70-16 18-16-18 11-70zm-7 113 12 19 13-19 11 49-24 39-24-39 12-49zm-43 96 40 13 15 84-30 84 21 9 30-70 30 70 21-9-30-84 15-84 40-13-7-24-61 13-61-13-7 24z"/>
+            <circle cx="110" cy="57" r="8" fill="#f4c36c"/>
+        </svg>
+        <div class="intro-copy">
+            <p class="intro-eyebrow">Undangan Pernikahan</p>
+            <p class="intro-names">Rizky &amp; Anisa</p>
+            <p class="intro-date">24 Oktober 2026</p>
+            <button id="enterInvitation" class="intro-button" type="button">Buka Undangan <i class="fa-solid fa-arrow-right ml-1"></i></button>
+        </div>
+    </section>
+
+    <!-- MAIN SWIPER SLIDER CONTAINER -->
+    <div class="swiper mainSwiper w-full h-screen">
+        <div class="swiper-wrapper">
+
+            <!-- ================= SLIDE 1: BERANDA / COVER UTAMA ================= -->
+            <div class="swiper-slide invitation-bg slide-bg-1">
+                <div class="max-w-xl w-full flex flex-col items-center custom-scrollbar">
+                    
+                    <!-- 1. FOTO PASANGAN PENGANTIN TANPA BACKGROUND (PNG TRANSPARAN) -->
+                    <div class="relative w-48 h-48 sm:w-60 sm:h-60 z-10 couple-png-float mt-2">
+                        <!-- 
+                            EDIT FOTO PASANGAN PNG TRANSPARAN DI SINI 
+                        -->
+                        <img src="wedding%20foto/foto%20inti.jpg" 
+                             alt="Pasangan Pengantin Rizky & Anisa" 
+                             class="w-full h-full object-contain filter drop-shadow-lg">
+                    </div>
+
+                    <!-- 2. HIASAN ELEMEN AWAN (CLOUDS) DI BAWAH FOTO -->
+                    <div class="relative w-full -mt-10 z-20 cloud-motion pointer-events-none flex justify-center items-center">
+                        <svg class="w-full max-w-md h-16 sm:h-20 text-white fill-current drop-shadow-md" viewBox="0 0 500 150" preserveAspectRatio="none">
+                            <path d="M0,100 C150,150 200,80 250,110 C300,70 400,140 500,90 L500,150 L0,150 Z"></path>
+                            <circle cx="100" cy="100" r="45" fill="white"></circle>
+                            <circle cx="170" cy="85" r="50" fill="white"></circle>
+                            <circle cx="250" cy="75" r="55" fill="white"></circle>
+                            <circle cx="330" cy="85" r="50" fill="white"></circle>
+                            <circle cx="400" cy="100" r="45" fill="white"></circle>
+                        </svg>
+                        <i class="fa-solid fa-cloud text-white text-3xl absolute bottom-2 left-10 opacity-80"></i>
+                        <i class="fa-solid fa-cloud text-white text-2xl absolute bottom-4 right-12 opacity-80"></i>
+                    </div>
+
+                    <!-- 3. TULISAN KETERANGAN / KONTEN DI BAWAH AWAN -->
+                    <div class="glass-card p-6 sm:p-8 rounded-3xl w-full shadow-xl border border-gold/30 text-center space-y-3 z-30 -mt-2 mb-8">
+                        <p class="uppercase tracking-[0.3em] text-[10px] sm:text-xs font-semibold text-amber-800">The Wedding Of</p>
+                        <h1 class="font-cursive text-4xl sm:text-6xl text-gold-dark font-bold my-1 drop-shadow-sm">Rizky & Anisa</h1>
+                        <p class="font-serif italic text-gray-700 text-xs sm:text-sm">Minggu, 24 Oktober 2026</p>
+
+                        <!-- Ayat Sambutan -->
+                        <p class="font-garamond italic text-gray-700 text-sm sm:text-base leading-relaxed pt-1">
+                            "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya."
+                        </p>
+                        <span class="block text-[10px] font-semibold text-gold-dark">â€” QS. Ar-Rum: 21</span>
+
+                        <!-- Countdown Timer -->
+                        <div class="pt-2">
+                            <p class="text-[10px] uppercase tracking-widest text-gray-500 mb-2 font-medium">Menghitung Hari</p>
+                            <div id="countdownTimer" class="grid grid-cols-4 gap-1.5 text-center max-w-xs mx-auto">
+                                <div class="bg-white/90 p-1.5 rounded-xl border border-gold/20 shadow-sm">
+                                    <span id="days" class="block font-serif text-base sm:text-lg font-bold text-dark-slate">00</span>
+                                    <span class="text-[8px] sm:text-[9px] text-gray-500 uppercase">Hari</span>
+                                </div>
+                                <div class="bg-white/90 p-1.5 rounded-xl border border-gold/20 shadow-sm">
+                                    <span id="hours" class="block font-serif text-base sm:text-lg font-bold text-dark-slate">00</span>
+                                    <span class="text-[8px] sm:text-[9px] text-gray-500 uppercase">Jam</span>
+                                </div>
+                                <div class="bg-white/90 p-1.5 rounded-xl border border-gold/20 shadow-sm">
+                                    <span id="minutes" class="block font-serif text-base sm:text-lg font-bold text-dark-slate">00</span>
+                                    <span class="text-[8px] sm:text-[9px] text-gray-500 uppercase">Menit</span>
+                                </div>
+                                <div class="bg-white/90 p-1.5 rounded-xl border border-gold/20 shadow-sm">
+                                    <span id="seconds" class="block font-serif text-base sm:text-lg font-bold text-dark-slate">00</span>
+                                    <span class="text-[8px] sm:text-[9px] text-gray-500 uppercase">Detik</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Button Ke Slide Berikutnya -->
+                        <div class="pt-3">
+                            <button id="openInvitation" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-gold-dark to-gold text-white font-medium text-xs tracking-wider uppercase shadow-md hover:scale-105 transition-all">
+                                <span>Buka Undangan</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 2: DETAIL PASANGAN & INFORMASI ACARA ================= -->
+            <div class="swiper-slide invitation-bg slide-bg-2">
+                <div class="max-w-2xl w-full flex flex-col items-center custom-scrollbar">
+                    
+                    <!-- 1. FOTO PASANGAN PENGANTIN TANPA BACKGROUND (PNG TRANSPARAN) -->
+                    <div class="relative w-44 h-44 sm:w-56 sm:h-56 z-10 couple-png-float mt-2">
+                        <!-- EDIT FOTO PASANGAN PNG TRANSPARAN DI SINI -->
+                        <img src="wedding%20foto/foto%20inti.jpg" 
+                             alt="Pasangan Pengantin Rizky & Anisa" 
+                             class="w-full h-full object-contain filter drop-shadow-lg">
+                    </div>
+
+                    <!-- 2. ELEMEN AWAN (CLOUDS) -->
+                    <div class="relative w-full -mt-10 z-20 cloud-motion pointer-events-none flex justify-center items-center">
+                        <svg class="w-full max-w-md h-16 sm:h-20 text-white fill-current drop-shadow-md" viewBox="0 0 500 150" preserveAspectRatio="none">
+                            <path d="M0,100 C150,150 200,80 250,110 C300,70 400,140 500,90 L500,150 L0,150 Z"></path>
+                            <circle cx="100" cy="100" r="45" fill="white"></circle>
+                            <circle cx="170" cy="85" r="50" fill="white"></circle>
+                            <circle cx="250" cy="75" r="55" fill="white"></circle>
+                            <circle cx="330" cy="85" r="50" fill="white"></circle>
+                            <circle cx="400" cy="100" r="45" fill="white"></circle>
+                        </svg>
+                    </div>
+
+                    <!-- 3. TULISAN DETAIL PASANGAN & ACARA DI BAWAH AWAN -->
+                    <div class="glass-card p-6 sm:p-8 rounded-3xl w-full shadow-xl border border-gold/30 text-center space-y-5 z-30 -mt-2 mb-8">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-amber-800 font-semibold">Mempelai & Acara</span>
+                            <h2 class="font-serif text-2xl sm:text-3xl text-dark-slate font-bold">Mempelai Pengantin</h2>
+                            <div class="w-10 h-0.5 bg-gold mx-auto mt-1"></div>
+                        </div>
+
+                        <!-- Mempelai Pria & Wanita -->
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <div class="p-3 bg-white/70 rounded-2xl border border-gold/20 shadow-sm">
+                                <h3 class="font-serif text-lg font-bold text-dark-slate">Rizky Pratama, S.T.</h3>
+                                <p class="text-[10px] text-amber-800 font-medium mt-0.5">Putra Pertama dari:</p>
+                                <p class="text-[11px] text-gray-600">Bpk. H. Hendra Pratama & Ibu Hj. Maya Lestari</p>
+                            </div>
+                            <div class="p-3 bg-white/70 rounded-2xl border border-gold/20 shadow-sm">
+                                <h3 class="font-serif text-lg font-bold text-dark-slate">Anisa Rahmawati, S.Ked.</h3>
+                                <p class="text-[10px] text-amber-800 font-medium mt-0.5">Putri Kedua dari:</p>
+                                <p class="text-[11px] text-gray-600">Bpk. Ir. Ahmad Fauzi & Ibu Hj. Rina Wati</p>
+                            </div>
+                        </div>
+
+                        <!-- Waktu & Tempat Acara -->
+                        <div class="hidden border-t border-gold/20 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                            <div class="bg-amber-50/70 p-3 rounded-2xl border border-gold/20">
+                                <h4 class="font-serif font-bold text-gold-dark text-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-ring"></i> Akad Nikah
+                                </h4>
+                                <p class="text-xs font-semibold text-gray-800 mt-1">Minggu, 24 Oktober 2026</p>
+                                <p class="text-[11px] text-gray-600"><i class="fa-regular fa-clock mr-1"></i>08.00 - 10.00 WIB</p>
+                                <p class="text-[11px] text-gray-600"><i class="fa-solid fa-location-dot mr-1"></i>Grand Ballroom Hotel Mulia, Jakarta</p>
+                            </div>
+
+                            <div class="bg-amber-50/70 p-3 rounded-2xl border border-gold/20">
+                                <h4 class="font-serif font-bold text-gold-dark text-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-glass-champagne"></i> Resepsi
+                                </h4>
+                                <p class="text-xs font-semibold text-gray-800 mt-1">Minggu, 24 Oktober 2026</p>
+                                <p class="text-[11px] text-gray-600"><i class="fa-regular fa-clock mr-1"></i>11.00 - 14.00 WIB</p>
+                                <p class="text-[11px] text-gray-600"><i class="fa-solid fa-location-dot mr-1"></i>Grand Ballroom Hotel Mulia, Jakarta</p>
+                            </div>
+                        </div>
+
+                        <!-- Petunjuk Lokasi -->
+                        <div class="hidden">
+                            <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Mulia+Senayan+Jakarta" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-dark-slate text-white text-xs font-medium hover:bg-gold-dark transition-colors shadow-md">
+                                <i class="fa-solid fa-map-location-dot text-gold"></i>
+                                <span>Petunjuk Lokasi (Google Maps)</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 3: AKAD NIKAH ================= -->
+            <div class="swiper-slide event-slide invitation-bg slide-bg-3">
+                <div class="max-w-xl w-full flex flex-col items-center custom-scrollbar">
+                    <div class="relative w-44 h-44 sm:w-56 sm:h-56 z-10 couple-png-float mt-2">
+                        <img src="wedding%20foto/foto%20inti.jpg" alt="Pasangan Pengantin Rizky & Anisa" class="w-full h-full object-contain filter drop-shadow-lg">
+                    </div>
+                    <div class="relative w-full z-20 cloud-motion pointer-events-none flex justify-center items-center" aria-hidden="true"></div>
+                    <section class="event-showcase combined-event z-30">
+                        <p class="uppercase tracking-[.28em] text-[10px] text-gold">Rangkaian Acara</p>
+                        <h2>Akad, Resepsi &amp; Lokasi</h2>
+                        <p class="event-date">Minggu, 24 Oktober 2026</p>
+                        <div class="event-columns">
+                            <div>
+                                <h3><i class="fa-solid fa-ring mr-1"></i> Akad</h3>
+                                <p>08.00 - 10.00 WIB</p>
+                            </div>
+                            <div>
+                                <h3><i class="fa-solid fa-champagne-glasses mr-1"></i> Resepsi</h3>
+                                <p>11.00 - 14.00 WIB</p>
+                            </div>
+                            <div>
+                                <h3><i class="fa-solid fa-location-dot mr-1"></i> Lokasi</h3>
+                                <p>Grand Ballroom Hotel Mulia, Jl. Asia Afrika, Senayan, Jakarta Pusat</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Mulia+Senayan+Jakarta" target="_blank" rel="noopener noreferrer" class="map-button"><i class="fa-solid fa-location-arrow"></i> Buka Google Maps</a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 4: RESEPSI ================= -->
+            <div class="swiper-slide event-slide legacy-event">
+                <div class="w-full min-h-[82vh] flex items-center justify-center">
+                    <section class="event-showcase">
+                        <div class="event-mark"><i class="fa-solid fa-champagne-glasses"></i></div>
+                        <p class="uppercase tracking-[.28em] text-[10px] text-gold">Rangkaian Acara</p>
+                        <h2>Resepsi</h2>
+                        <p class="event-date">Minggu, 24 Oktober 2026</p>
+                        <p><i class="fa-regular fa-clock mr-2 text-gold"></i>11.00 â€“ 14.00 WIB</p>
+                        <p class="event-address"><i class="fa-solid fa-location-dot mr-2 text-gold"></i>Grand Ballroom Hotel Mulia<br>Jakarta</p>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 5: LOKASI ================= -->
+            <div class="swiper-slide event-slide legacy-event">
+                <div class="w-full min-h-[82vh] flex items-center justify-center">
+                    <section class="event-showcase">
+                        <div class="event-mark"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <p class="uppercase tracking-[.28em] text-[10px] text-gold">Lokasi Acara</p>
+                        <h2>Grand Ballroom<br>Hotel Mulia</h2>
+                        <p class="event-address">Jl. Asia Afrika, Senayan<br>Jakarta Pusat</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Mulia+Senayan+Jakarta" target="_blank" rel="noopener noreferrer" class="map-button"><i class="fa-solid fa-location-arrow"></i> Buka Google Maps</a>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 6: GALERI & INFO TAMBAHAN ================= -->
+            <div class="swiper-slide gallery-slide invitation-bg slide-bg-4">
+                <div class="max-w-2xl w-full flex flex-col items-center custom-scrollbar">
+                    
+                    <!-- 1. FOTO PASANGAN PENGANTIN TANPA BACKGROUND (PNG TRANSPARAN) -->
+                    <div class="relative w-44 h-44 sm:w-56 sm:h-56 z-10 couple-png-float mt-2">
+                        <!-- EDIT FOTO PASANGAN PNG TRANSPARAN DI SINI -->
+                        <img src="wedding%20foto/foto%20inti.jpg" 
+                             alt="Pasangan Pengantin Rizky & Anisa" 
+                             class="w-full h-full object-contain filter drop-shadow-lg">
+                    </div>
+
+                    <!-- 2. ELEMEN AWAN (CLOUDS) -->
+                    <div class="relative w-full -mt-10 z-20 cloud-motion pointer-events-none flex justify-center items-center">
+                        <svg class="w-full max-w-md h-16 sm:h-20 text-white fill-current drop-shadow-md" viewBox="0 0 500 150" preserveAspectRatio="none">
+                            <path d="M0,100 C150,150 200,80 250,110 C300,70 400,140 500,90 L500,150 L0,150 Z"></path>
+                            <circle cx="100" cy="100" r="45" fill="white"></circle>
+                            <circle cx="170" cy="85" r="50" fill="white"></circle>
+                            <circle cx="250" cy="75" r="55" fill="white"></circle>
+                            <circle cx="330" cy="85" r="50" fill="white"></circle>
+                            <circle cx="400" cy="100" r="45" fill="white"></circle>
+                        </svg>
+                    </div>
+
+                    <!-- 3. TULISAN GALERI FOTO & QUOTES DI BAWAH AWAN -->
+                    <div class="glass-card p-6 sm:p-8 rounded-3xl w-full shadow-xl border border-gold/30 text-center space-y-4 z-30 -mt-2 mb-8">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-amber-800 font-semibold">Momen Indah</span>
+                            <h2 class="font-serif text-2xl sm:text-3xl text-dark-slate font-bold">Galeri Foto</h2>
+                            <div class="w-10 h-0.5 bg-gold mx-auto mt-1"></div>
+                        </div>
+
+                        <!-- Inner Swiper Carousel Galeri Foto -->
+                        <div class="swiper gallerySwiper w-full rounded-2xl shadow-md overflow-hidden border-2 border-white">
+                            <div class="swiper-wrapper">
+                                <!-- EDIT FOTO-FOTO GALERI -->
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/slide%201.jpg" class="gallery-photo w-full h-full object-cover" alt="Momen pengantin 1">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/slide%202.jpg" class="gallery-photo w-full h-full object-cover" alt="Momen pengantin 2">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/slide%203.jpg" class="gallery-photo w-full h-full object-cover" alt="Momen pengantin 3">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/slide%204.jpg" class="gallery-photo w-full h-full object-cover" alt="Momen pengantin 4">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/slide%205.jpg" class="gallery-photo w-full h-full object-cover" alt="Momen pengantin 5">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/slide%206.jpg" class="gallery-photo w-full h-full object-cover" alt="Momen pengantin 6">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/foto%20inti.jpg" class="gallery-photo w-full h-full object-cover" alt="Foto inti pengantin">
+                                </div>
+                                <div class="swiper-slide !h-48 sm:!h-60 p-0">
+                                    <img src="wedding%20foto/2.png" class="gallery-photo w-full h-full object-cover" alt="Foto pasangan pengantin">
+                                </div>
+                            </div>
+                            <div class="gallery-button-next swiper-button-next text-white drop-shadow-md scale-75"></div>
+                            <div class="gallery-button-prev swiper-button-prev text-white drop-shadow-md scale-75"></div>
+                        </div>
+
+                        <p class="font-garamond italic text-gray-700 text-xs sm:text-sm pt-1">
+                            "Mencintai bukanlah tentang menemukan orang yang sempurna, melainkan melihat orang yang tidak sempurna dengan cara yang sempurna."
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 4: AMPLOP DIGITAL / TRANSFER ================= -->
+            <div class="swiper-slide gift-slide invitation-bg slide-bg-5">
+                <div class="max-w-xl w-full flex flex-col items-center custom-scrollbar">
+                    
+                    <!-- 1. FOTO PASANGAN PENGANTIN TANPA BACKGROUND (PNG TRANSPARAN) -->
+                    <div class="relative w-44 h-44 sm:w-56 sm:h-56 z-10 couple-png-float mt-2">
+                        <!-- EDIT FOTO PASANGAN PNG TRANSPARAN DI SINI -->
+                        <img src="wedding%20foto/foto%20inti.jpg" 
+                             alt="Pasangan Pengantin Rizky & Anisa" 
+                             class="w-full h-full object-contain filter drop-shadow-lg">
+                    </div>
+
+                    <!-- 2. ELEMEN AWAN (CLOUDS) -->
+                    <div class="relative w-full -mt-10 z-20 cloud-motion pointer-events-none flex justify-center items-center">
+                        <svg class="w-full max-w-md h-16 sm:h-20 text-white fill-current drop-shadow-md" viewBox="0 0 500 150" preserveAspectRatio="none">
+                            <path d="M0,100 C150,150 200,80 250,110 C300,70 400,140 500,90 L500,150 L0,150 Z"></path>
+                            <circle cx="100" cy="100" r="45" fill="white"></circle>
+                            <circle cx="170" cy="85" r="50" fill="white"></circle>
+                            <circle cx="250" cy="75" r="55" fill="white"></circle>
+                            <circle cx="330" cy="85" r="50" fill="white"></circle>
+                            <circle cx="400" cy="100" r="45" fill="white"></circle>
+                        </svg>
+                    </div>
+
+                    <!-- 3. TULISAN "JIKA INGIN TRANSFER" & NO REKENING DI BAWAH AWAN -->
+                    <div class="glass-card p-6 sm:p-8 rounded-3xl w-full shadow-xl border border-gold/30 text-center space-y-4 z-30 -mt-2 mb-8">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-amber-800 font-semibold">Tanda Kasih</span>
+                            <h2 class="font-serif text-2xl sm:text-3xl text-dark-slate font-bold">Amplop Digital</h2>
+                            <p class="text-xs text-gray-600 max-w-sm mx-auto mt-1">
+                                Jika ingin memberi hadiah / transfer tanda kasih, Anda dapat menyalurkannya melalui nomor rekening di bawah ini:
+                            </p>
+                            <div class="w-10 h-0.5 bg-gold mx-auto mt-2"></div>
+                        </div>
+
+                        <!-- Rekening Bank 1 -->
+                        <div class="p-4 bg-white/90 rounded-2xl border border-gold/20 shadow-sm text-left flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-blue-800 text-sm sm:text-base italic tracking-wider">BCA</span>
+                                <p class="font-mono font-bold text-sm sm:text-base text-dark-slate my-0.5">1234 5678 90</p>
+                                <p class="text-[10px] text-gray-600">a.n. Rizky Pratama</p>
+                            </div>
+                            <button data-copy-account="1234567890" data-bank-name="BCA" class="px-3.5 py-2 bg-gold/10 border border-gold/40 hover:bg-gold hover:text-white text-gold-dark text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin</span>
+                            </button>
+                        </div>
+
+                        <!-- Rekening Bank 2 -->
+                        <div class="p-4 bg-white/90 rounded-2xl border border-gold/20 shadow-sm text-left flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-yellow-600 text-sm sm:text-base italic tracking-wider">Mandiri</span>
+                                <p class="font-mono font-bold text-sm sm:text-base text-dark-slate my-0.5">0987 6543 21</p>
+                                <p class="text-[10px] text-gray-600">a.n. Anisa Rahmawati</p>
+                            </div>
+                            <button data-copy-account="0987654321" data-bank-name="Mandiri" class="px-3.5 py-2 bg-gold/10 border border-gold/40 hover:bg-gold hover:text-white text-gold-dark text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin</span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= SLIDE 5: UCAPAN & DOA PENUTUP ================= -->
+            <div class="swiper-slide wish-slide invitation-bg slide-bg-6">
+                <div class="max-w-xl w-full flex flex-col items-center custom-scrollbar">
+                    
+                    <!-- 1. FOTO PASANGAN PENGANTIN TANPA BACKGROUND (PNG TRANSPARAN) -->
+                    <div class="relative w-44 h-44 sm:w-56 sm:h-56 z-10 couple-png-float mt-2">
+                        <!-- EDIT FOTO PASANGAN PNG TRANSPARAN DI SINI -->
+                        <img src="wedding%20foto/foto%20inti.jpg" 
+                             alt="Pasangan Pengantin Rizky & Anisa" 
+                             class="w-full h-full object-contain filter drop-shadow-lg">
+                    </div>
+
+                    <!-- 2. ELEMEN AWAN (CLOUDS) -->
+                    <div class="relative w-full -mt-10 z-20 cloud-motion pointer-events-none flex justify-center items-center">
+                        <svg class="w-full max-w-md h-16 sm:h-20 text-white fill-current drop-shadow-md" viewBox="0 0 500 150" preserveAspectRatio="none">
+                            <path d="M0,100 C150,150 200,80 250,110 C300,70 400,140 500,90 L500,150 L0,150 Z"></path>
+                            <circle cx="100" cy="100" r="45" fill="white"></circle>
+                            <circle cx="170" cy="85" r="50" fill="white"></circle>
+                            <circle cx="250" cy="75" r="55" fill="white"></circle>
+                            <circle cx="330" cy="85" r="50" fill="white"></circle>
+                            <circle cx="400" cy="100" r="45" fill="white"></circle>
+                        </svg>
+                    </div>
+
+                    <!-- 3. TULISAN UCAPAN PENUTUP & FORMULIR DOA DI BAWAH AWAN -->
+                    <div class="glass-card p-6 sm:p-8 rounded-3xl w-full shadow-xl border border-gold/30 text-center space-y-4 z-30 -mt-2 mb-8">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-amber-800 font-semibold">Doa & Harapan</span>
+                            <h2 class="font-serif text-2xl sm:text-3xl text-dark-slate font-bold">Ucapan Penutup</h2>
+                            <div class="w-10 h-0.5 bg-gold mx-auto mt-1"></div>
+                        </div>
+
+                        <!-- Form Ucapan -->
+                        <form id="wishForm" class="text-left space-y-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 mb-0.5">Nama Anda</label>
+                                <input type="text" id="guestName" required placeholder="Masukkan nama Anda" class="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 focus:outline-none focus:border-gold bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 mb-0.5">Konfirmasi Kehadiran</label>
+                                <select id="guestAttendance" class="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 focus:outline-none focus:border-gold bg-white">
+                                    <option value="Hadir">Hadir</option>
+                                    <option value="Tidak Hadir">Tidak Hadir</option>
+                                    <option value="Masih Ragu">Masih Ragu</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 mb-0.5">Ucapan & Doa Restu</label>
+                                <textarea id="guestMessage" rows="2" required placeholder="Tuliskan doa restu terbaik..." class="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 focus:outline-none focus:border-gold bg-white"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2 bg-gradient-to-r from-gold-dark to-gold text-white font-semibold text-xs rounded-xl shadow-md hover:scale-[1.01] transition-transform">
+                                Kirim Ucapan
+                            </button>
+                        </form>
+
+                        <!-- Daftar Ucapan Terikirim -->
+                        <div class="p-3 bg-white/70 rounded-2xl border border-gold/20 max-h-36 overflow-y-auto custom-scrollbar space-y-2" id="wishesList">
+                            <div class="p-2.5 bg-white rounded-xl border-l-2 border-gold text-left">
+                                <div class="flex justify-between items-center mb-0.5">
+                                    <span class="font-bold text-xs text-dark-slate">Budi Santoso</span>
+                                    <span class="text-[9px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Hadir</span>
+                                </div>
+                                <p class="text-[11px] text-gray-600">Selamat Rizky & Anisa! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. Aamiin.</p>
+                            </div>
+                        </div>
+
+                        <!-- Footer Closing Text -->
+                        <div class="pt-2">
+                            <p class="font-cursive text-2xl text-gold-dark">Terima Kasih</p>
+                            <p class="text-[9px] uppercase tracking-widest text-gray-500">Rizky & Anisa</p>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Carousel Navigation Arrows -->
+        <div class="main-button-next swiper-button-next !hidden md:!flex !text-gold hover:scale-110 transition-transform"></div>
+        <div class="main-button-prev swiper-button-prev !hidden md:!flex !text-gold hover:scale-110 transition-transform"></div>
+        
+        <!-- Pagination Dots -->
+        <div class="main-pagination swiper-pagination !bottom-2"></div>
+    </div>
+
+    <!-- Swiper JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+
